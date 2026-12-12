@@ -1,1 +1,587 @@
 
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="KAI Personal OS 0.1 - Hệ thống điều hành và phát triển cá nhân chạy trên trình duyệt">
+  <title>KAI PERSONAL OS 0.1</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- HEADER -->
+    <header id="app-header" class="app-header">
+      <div class="header-brand">
+        <h1 class="brand-title">KAI PERSONAL OS</h1>
+        <span class="brand-version">v0.1</span>
+      </div>
+      <div class="header-actions" role="group" aria-label="Quản lý dữ liệu JSON">
+        <button type="button" id="btn-export-json" class="btn btn-secondary btn-sm">Xuất JSON</button>
+        <button type="button" id="btn-import-json" class="btn btn-secondary btn-sm">Nhập JSON</button>
+        <input type="file" id="input-import-json" accept="application/json,.json" hidden aria-hidden="true">
+        <button type="button" id="btn-clear-all-data" class="btn btn-danger btn-sm">Xóa dữ liệu</button>
+      </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav id="app-nav" class="app-nav" aria-label="Điều hướng phân hệ">
+      <button type="button" id="nav-btn-command" class="nav-btn is-active" data-target="command" aria-controls="section-command" aria-selected="true">
+        <span class="nav-label">Command</span>
+      </button>
+      <button type="button" id="nav-btn-study" class="nav-btn" data-target="study" aria-controls="section-study" aria-selected="false">
+        <span class="nav-label">Study</span>
+      </button>
+      <button type="button" id="nav-btn-mechanical" class="nav-btn" data-target="mechanical" aria-controls="section-mechanical" aria-selected="false">
+        <span class="nav-label">Mechanical</span>
+      </button>
+      <button type="button" id="nav-btn-english" class="nav-btn" data-target="english" aria-controls="section-english" aria-selected="false">
+        <span class="nav-label">English</span>
+      </button>
+      <button type="button" id="nav-btn-finance" class="nav-btn" data-target="finance" aria-controls="section-finance" aria-selected="false">
+        <span class="nav-label">Finance</span>
+      </button>
+      <button type="button" id="nav-btn-progress" class="nav-btn" data-target="progress" aria-controls="section-progress" aria-selected="false">
+        <span class="nav-label">Progress</span>
+      </button>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main id="app-main" class="app-main">
+      <!-- A. KAI COMMAND CENTER -->
+      <section id="section-command" class="module-section is-active" data-module="command" aria-labelledby="heading-command">
+        <div class="section-header">
+          <h2 id="heading-command" class="section-title">KAI COMMAND CENTER</h2>
+          <p id="cc-current-date" class="section-subtitle"></p>
+        </div>
+
+        <div id="cc-pending-alert" class="alert-banner" role="alert" hidden>
+          <span id="cc-pending-alert-text"></span>
+        </div>
+
+        <div class="stats-grid" id="cc-overview-grid">
+          <article class="stat-card">
+            <span class="stat-label">Mục tiêu đang chạy</span>
+            <strong id="cc-stat-goals" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Việc hôm nay</span>
+            <strong id="cc-stat-today-tasks" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Chưa hoàn thành</span>
+            <strong id="cc-stat-pending-tasks" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Tiến độ hoàn thành</span>
+            <strong id="cc-stat-completion-rate" class="stat-value">0%</strong>
+          </article>
+        </div>
+
+        <div class="panel-grid">
+          <article class="panel-card">
+            <h3 class="panel-title">Thêm nhiệm vụ mới</h3>
+            <form id="cc-task-form" class="app-form" novalidate>
+              <div class="form-group">
+                <label for="cc-task-title">Nội dung nhiệm vụ</label>
+                <input type="text" id="cc-task-title" name="title" placeholder="Nhập công việc cần làm..." required maxlength="160">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cc-task-category">Phân hệ</label>
+                  <select id="cc-task-category" name="category">
+                    <option value="Chung">Chung</option>
+                    <option value="Study">Study</option>
+                    <option value="Mechanical">Mechanical</option>
+                    <option value="English">English</option>
+                    <option value="Finance">Finance</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="cc-task-priority">Mức ưu tiên</label>
+                  <select id="cc-task-priority" name="priority">
+                    <option value="high">Cao</option>
+                    <option value="medium" selected>Trung bình</option>
+                    <option value="low">Thấp</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="cc-task-date">Ngày thực hiện</label>
+                <input type="date" id="cc-task-date" name="dueDate">
+              </div>
+              <button type="submit" id="cc-task-submit" class="btn btn-primary btn-block">Thêm nhiệm vụ</button>
+            </form>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-header-inline">
+              <h3 class="panel-title">Theo dõi nhiệm vụ</h3>
+              <select id="cc-task-filter" class="filter-select" aria-label="Lọc nhiệm vụ">
+                <option value="all">Tất cả</option>
+                <option value="pending">Chưa hoàn thành</option>
+                <option value="today">Hôm nay</option>
+                <option value="done">Đã hoàn thành</option>
+              </select>
+            </div>
+            <div id="cc-task-list" class="item-list" aria-live="polite"></div>
+          </article>
+        </div>
+
+        <article class="panel-card">
+          <h3 class="panel-title">Tổng quan mục tiêu &amp; Tiến độ cá nhân</h3>
+          <div id="cc-goals-preview" class="item-list"></div>
+        </article>
+      </section>
+
+      <!-- B. KAI STUDY -->
+      <section id="section-study" class="module-section" data-module="study" aria-labelledby="heading-study" hidden>
+        <div class="section-header">
+          <h2 id="heading-study" class="section-title">KAI STUDY</h2>
+          <p class="section-subtitle">Chế độ học 30 / 60 / 90 phút, nhật ký và ghi chú</p>
+        </div>
+
+        <article class="panel-card timer-card">
+          <h3 class="panel-title">Bộ đếm thời gian học</h3>
+          <div class="mode-selector" role="group" aria-label="Chọn chế độ học">
+            <button type="button" id="study-mode-30" class="btn btn-mode is-active" data-study-mode="30">30 phút (Mệt)</button>
+            <button type="button" id="study-mode-60" class="btn btn-mode" data-study-mode="60">60 phút (Bình thường)</button>
+            <button type="button" id="study-mode-90" class="btn btn-mode" data-study-mode="90">90 phút (Khỏe)</button>
+          </div>
+          <div id="study-timer-display" class="timer-display" aria-live="off">30:00</div>
+          <div class="form-group">
+            <label for="study-timer-subject">Môn học đang chạy</label>
+            <select id="study-timer-subject">
+              <option value="">-- Chọn hoặc thêm môn học --</option>
+            </select>
+          </div>
+          <div class="timer-controls">
+            <button type="button" id="study-timer-start" class="btn btn-primary">Bắt đầu</button>
+            <button type="button" id="study-timer-pause" class="btn btn-secondary">Tạm dừng</button>
+            <button type="button" id="study-timer-reset" class="btn btn-secondary">Đặt lại</button>
+            <button type="button" id="study-timer-complete" class="btn btn-success">Lưu buổi học</button>
+          </div>
+          <div id="study-stats-summary" class="inline-stats">Tổng thời gian đã học: 0 phút (0 buổi)</div>
+        </article>
+
+        <div class="panel-grid">
+          <article class="panel-card">
+            <h3 class="panel-title">Quản lý môn học</h3>
+            <form id="study-subject-form" class="app-form" novalidate>
+              <div class="form-group">
+                <label for="study-subject-name">Tên môn học</label>
+                <input type="text" id="study-subject-name" placeholder="Ví dụ: Toán THCS, Văn, Tin học..." required maxlength="100">
+              </div>
+              <div class="form-group">
+                <label for="study-subject-target">Mục tiêu giờ học (tùy chọn)</label>
+                <input type="number" id="study-subject-target" min="1" max="1000" placeholder="Số giờ mục tiêu">
+              </div>
+              <button type="submit" id="study-subject-submit" class="btn btn-primary btn-block">Thêm môn học</button>
+            </form>
+            <div id="study-subject-list" class="item-list"></div>
+          </article>
+
+          <article class="panel-card">
+            <h3 class="panel-title">Nhật ký học tập</h3>
+            <form id="study-log-form" class="app-form" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="study-log-subject">Môn học</label>
+                  <select id="study-log-subject" required>
+                    <option value="">-- Chọn môn --</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="study-log-minutes">Số phút</label>
+                  <input type="number" id="study-log-minutes" min="1" max="600" placeholder="30" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="study-log-summary">Nội dung đã học</label>
+                <input type="text" id="study-log-summary" placeholder="Tóm tắt ngắn kiến thức vừa học..." required maxlength="200">
+              </div>
+              <button type="submit" id="study-log-submit" class="btn btn-primary btn-block">Ghi nhật ký</button>
+            </form>
+            <div id="study-log-list" class="item-list"></div>
+          </article>
+        </div>
+
+        <article class="panel-card">
+          <h3 class="panel-title">Ghi chú kiến thức</h3>
+          <form id="study-note-form" class="app-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="study-note-title">Tiêu đề ghi chú</label>
+                <input type="text" id="study-note-title" placeholder="Tên công thức, quy tắc..." required maxlength="120">
+              </div>
+              <div class="form-group">
+                <label for="study-note-subject">Môn học</label>
+                <input type="text" id="study-note-subject" placeholder="Toán / Văn / Tin học..." maxlength="80">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="study-note-content">Nội dung ghi chú</label>
+              <textarea id="study-note-content" rows="3" placeholder="Viết phần cần nhớ vào đây..." required></textarea>
+            </div>
+            <button type="submit" id="study-note-submit" class="btn btn-primary">Lưu ghi chú</button>
+          </form>
+          <div id="study-note-list" class="item-list"></div>
+        </article>
+      </section>
+
+      <!-- C. KAI MECHANICAL -->
+      <section id="section-mechanical" class="module-section" data-module="mechanical" aria-labelledby="heading-mechanical" hidden>
+        <div class="section-header">
+          <h2 id="heading-mechanical" class="section-title">KAI MECHANICAL</h2>
+          <p class="section-subtitle">Structural Fitter, Pipe Fitter, Bản vẽ, Dung sai &amp; Kiểm tra</p>
+        </div>
+
+        <div class="panel-grid">
+          <article class="panel-card">
+            <div class="panel-header-inline">
+              <h3 class="panel-title">Lộ trình &amp; Chủ đề kỹ thuật</h3>
+              <select id="mech-track-filter" class="filter-select" aria-label="Lọc mảng nghề nghiệp">
+                <option value="all">Tất cả mảng</option>
+                <option value="Structural Fitter">Structural Fitter</option>
+                <option value="Pipe Fitter">Pipe Fitter</option>
+                <option value="Đọc bản vẽ">Đọc bản vẽ</option>
+                <option value="Đo đạc & Dung sai">Đo đạc &amp; Dung sai</option>
+              </select>
+            </div>
+            <form id="mech-topic-form" class="app-form" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="mech-topic-track">Mảng kỹ năng</label>
+                  <select id="mech-topic-track">
+                    <option value="Structural Fitter">Structural Fitter</option>
+                    <option value="Pipe Fitter">Pipe Fitter</option>
+                    <option value="Đọc bản vẽ">Đọc bản vẽ</option>
+                    <option value="Đo đạc & Dung sai">Đo đạc &amp; Dung sai</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="mech-topic-status">Trạng thái</label>
+                  <select id="mech-topic-status">
+                    <option value="todo">Chưa học</option>
+                    <option value="learning">Đang thực hành</option>
+                    <option value="verified">Đã kiểm chứng thực tế</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="mech-topic-title">Tên bài / Kỹ năng</label>
+                <input type="text" id="mech-topic-title" placeholder="Ví dụ: Quy đổi mm/inch, Đọc hình chiếu..." required maxlength="150">
+              </div>
+              <button type="submit" id="mech-topic-submit" class="btn btn-primary btn-block">Thêm vào lộ trình</button>
+            </form>
+            <div id="mech-topic-list" class="item-list"></div>
+          </article>
+
+          <article class="panel-card">
+            <h3 class="panel-title">Sổ tay nghề nghiệp (Ghi vào vở)</h3>
+            <form id="mech-note-form" class="app-form" novalidate>
+              <div class="form-group">
+                <label for="mech-note-title">Chủ đề / Công thức / Lỗi thường gặp</label>
+                <input type="text" id="mech-note-title" placeholder="Ví dụ: Lấy dấu mốc 100mm..." required maxlength="120">
+              </div>
+              <div class="form-group">
+                <label for="mech-note-content">Chi tiết kỹ thuật &amp; Ví dụ công trường</label>
+                <textarea id="mech-note-content" rows="3" placeholder="Ghi lại khái niệm, công thức, lưu ý an toàn..." required></textarea>
+              </div>
+              <button type="submit" id="mech-note-submit" class="btn btn-primary btn-block">Lưu vào sổ tay</button>
+            </form>
+            <div id="mech-note-list" class="item-list"></div>
+          </article>
+        </div>
+
+        <div class="panel-grid">
+          <article class="panel-card">
+            <h3 class="panel-title">Từ vựng kỹ thuật cơ khí</h3>
+            <form id="mech-vocab-form" class="app-form" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="mech-vocab-term">Thuật ngữ (EN)</label>
+                  <input type="text" id="mech-vocab-term" placeholder="Ví dụ: Gusset plate" required maxlength="80">
+                </div>
+                <div class="form-group">
+                  <label for="mech-vocab-meaning">Nghĩa kỹ thuật (VI)</label>
+                  <input type="text" id="mech-vocab-meaning" placeholder="Ví dụ: Bản mã" required maxlength="120">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="mech-vocab-note">Ghi chú / Ký hiệu</label>
+                <input type="text" id="mech-vocab-note" placeholder="Ngữ cảnh dùng trên bản vẽ..." maxlength="150">
+              </div>
+              <button type="submit" id="mech-vocab-submit" class="btn btn-primary btn-block">Lưu thuật ngữ</button>
+            </form>
+            <div id="mech-vocab-list" class="item-list"></div>
+          </article>
+
+          <article class="panel-card">
+            <h3 class="panel-title">Bài kiểm tra kiến thức</h3>
+            <form id="mech-quiz-form" class="app-form" novalidate>
+              <div class="form-group">
+                <label for="mech-quiz-question">Câu hỏi tự kiểm tra</label>
+                <input type="text" id="mech-quiz-question" placeholder="Nhập câu hỏi kỹ thuật..." required maxlength="200">
+              </div>
+              <div class="form-group">
+                <label for="mech-quiz-answer">Đáp án chuẩn</label>
+                <input type="text" id="mech-quiz-answer" placeholder="Nhập đáp án đúng để đối chiếu..." required maxlength="200">
+              </div>
+              <button type="submit" id="mech-quiz-submit" class="btn btn-primary btn-block">Thêm câu hỏi kiểm tra</button>
+            </form>
+            <div class="quiz-actions">
+              <button type="button" id="mech-quiz-start-btn" class="btn btn-secondary">Bắt đầu kiểm tra</button>
+              <span id="mech-quiz-score" class="inline-stats">Chưa có lượt kiểm tra</span>
+            </div>
+            <div id="mech-quiz-runner" class="quiz-runner" hidden></div>
+            <div id="mech-quiz-list" class="item-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- D. KAI ENGLISH -->
+      <section id="section-english" class="module-section" data-module="english" aria-labelledby="heading-english" hidden>
+        <div class="section-header">
+          <h2 id="heading-english" class="section-title">KAI ENGLISH</h2>
+          <p class="section-subtitle">Từ vựng cơ khí, phiên âm, ví dụ thực tế và luyện phát âm</p>
+        </div>
+
+        <div id="eng-tts-status" class="info-banner" aria-live="polite">Đang kiểm tra khả năng phát âm của trình duyệt...</div>
+
+        <div class="panel-grid">
+          <article class="panel-card">
+            <h3 class="panel-title">Thêm từ vựng mới</h3>
+            <form id="eng-vocab-form" class="app-form" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="eng-word">Từ tiếng Anh</label>
+                  <input type="text" id="eng-word" placeholder="Ví dụ: Measuring tape" required maxlength="80">
+                </div>
+                <div class="form-group">
+                  <label for="eng-phonetic">Phiên âm</label>
+                  <input type="text" id="eng-phonetic" placeholder="Ví dụ: /me-giơ-ring tây-p/" maxlength="80">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="eng-meaning">Nghĩa tiếng Việt</label>
+                <input type="text" id="eng-meaning" placeholder="Ví dụ: Thước cuộn" required maxlength="140">
+              </div>
+              <div class="form-group">
+                <label for="eng-example">Ví dụ thực tế</label>
+                <input type="text" id="eng-example" placeholder="Ví dụ: Pass me the measuring tape." maxlength="200">
+              </div>
+              <button type="submit" id="eng-vocab-submit" class="btn btn-primary btn-block">Lưu từ vựng</button>
+            </form>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-header-inline">
+              <h3 class="panel-title">Kho từ vựng đã lưu</h3>
+              <span id="eng-stats-summary" class="inline-stats">0 / 0 từ đã thuộc</span>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="eng-search-input">Tìm từ</label>
+                <input type="search" id="eng-search-input" placeholder="Tìm tiếng Anh hoặc nghĩa Việt...">
+              </div>
+              <div class="form-group">
+                <label for="eng-filter-status">Trạng thái</label>
+                <select id="eng-filter-status">
+                  <option value="all">Tất cả</option>
+                  <option value="learning">Đang học</option>
+                  <option value="mastered">Đã thuộc</option>
+                </select>
+              </div>
+            </div>
+            <div id="eng-vocab-list" class="item-list" aria-live="polite"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- E. KAI FINANCE -->
+      <section id="section-finance" class="module-section" data-module="finance" aria-labelledby="heading-finance" hidden>
+        <div class="section-header">
+          <h2 id="heading-finance" class="section-title">KAI FINANCE</h2>
+          <p class="section-subtitle">Thu nhập, chi tiêu, khoản phải trả, tiết kiệm và dòng tiền thực tế</p>
+        </div>
+
+        <div id="fin-disclaimer-box" class="info-banner">
+          Số liệu dòng tiền chỉ tổng hợp từ các giao dịch bạn đã nhập. Hệ thống không tự đưa ra kết luận tài chính khi thiếu dữ liệu.
+        </div>
+
+        <div class="stats-grid" id="fin-summary-grid">
+          <article class="stat-card">
+            <span class="stat-label">Tổng thu nhập</span>
+            <strong id="fin-total-income" class="stat-value">0 ₫</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Tổng chi tiêu</span>
+            <strong id="fin-total-expense" class="stat-value">0 ₫</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Đã tiết kiệm</span>
+            <strong id="fin-total-saving" class="stat-value">0 ₫</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Dòng tiền còn lại</span>
+            <strong id="fin-net-cashflow" class="stat-value">0 ₫</strong>
+          </article>
+        </div>
+
+        <div class="panel-grid">
+          <article class="panel-card">
+            <h3 class="panel-title">Ghi nhận giao dịch</h3>
+            <form id="fin-tx-form" class="app-form" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="fin-tx-type">Loại giao dịch</label>
+                  <select id="fin-tx-type">
+                    <option value="income">Thu nhập</option>
+                    <option value="expense" selected>Chi tiêu</option>
+                    <option value="saving">Tiết kiệm / Dự phòng</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="fin-tx-amount">Số tiền (VNĐ)</label>
+                  <input type="number" id="fin-tx-amount" min="1000" step="1000" placeholder="Ví dụ: 500000" required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="fin-tx-category">Danh mục</label>
+                  <input type="text" id="fin-tx-category" placeholder="Lương / Trọ / Ăn uống / Dự phòng..." required maxlength="80">
+                </div>
+                <div class="form-group">
+                  <label for="fin-tx-date">Ngày giao dịch</label>
+                  <input type="date" id="fin-tx-date" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="fin-tx-note">Ghi chú</label>
+                <input type="text" id="fin-tx-note" placeholder="Ghi chú ngắn (tùy chọn)..." maxlength="150">
+              </div>
+              <button type="submit" id="fin-tx-submit" class="btn btn-primary btn-block">Lưu giao dịch</button>
+            </form>
+          </article>
+
+          <article class="panel-card">
+            <h3 class="panel-title">Theo dõi khoản phải trả</h3>
+            <form id="fin-payable-form" class="app-form" novalidate>
+              <div class="form-group">
+                <label for="fin-payable-title">Tên khoản phải trả</label>
+                <input type="text" id="fin-payable-title" placeholder="Nhập tên khoản và chủ thể thu..." required maxlength="120">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="fin-payable-total">Tổng số tiền (VNĐ)</label>
+                  <input type="number" id="fin-payable-total" min="1000" step="1000" placeholder="Số tiền" required>
+                </div>
+                <div class="form-group">
+                  <label for="fin-payable-paid">Đã trả (VNĐ)</label>
+                  <input type="number" id="fin-payable-paid" min="0" step="1000" value="0" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="fin-payable-status">Trạng thái xác minh</label>
+                <select id="fin-payable-status">
+                  <option value="unverified">Chưa xác minh đầy đủ</option>
+                  <option value="verified">Đã xác minh chứng từ</option>
+                </select>
+              </div>
+              <button type="submit" id="fin-payable-submit" class="btn btn-primary btn-block">Thêm khoản phải trả</button>
+            </form>
+            <div id="fin-payable-list" class="item-list"></div>
+          </article>
+        </div>
+
+        <article class="panel-card">
+          <div class="panel-header-inline">
+            <h3 class="panel-title">Lịch sử giao dịch</h3>
+            <select id="fin-tx-filter" class="filter-select" aria-label="Lọc giao dịch">
+              <option value="all">Tất cả</option>
+              <option value="income">Thu nhập</option>
+              <option value="expense">Chi tiêu</option>
+              <option value="saving">Tiết kiệm / Dự phòng</option>
+            </select>
+          </div>
+          <div id="fin-tx-list" class="item-list" aria-live="polite"></div>
+        </article>
+      </section>
+
+      <!-- F. KAI PROGRESS -->
+      <section id="section-progress" class="module-section" data-module="progress" aria-labelledby="heading-progress" hidden>
+        <div class="section-header">
+          <h2 id="heading-progress" class="section-title">KAI PROGRESS</h2>
+          <p class="section-subtitle">Theo dõi mục tiêu, thống kê tổng hợp và báo cáo phát triển cá nhân</p>
+        </div>
+
+        <div class="panel-grid">
+          <article class="panel-card">
+            <h3 class="panel-title">Quản lý mục tiêu</h3>
+            <form id="prog-goal-form" class="app-form" novalidate>
+              <div class="form-group">
+                <label for="prog-goal-title">Tên mục tiêu</label>
+                <input type="text" id="prog-goal-title" placeholder="Ví dụ: Hoàn thành 3 mục tiêu tuần..." required maxlength="140">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="prog-goal-horizon">Khung thời gian</label>
+                  <select id="prog-goal-horizon">
+                    <option value="Tuần">Tuần</option>
+                    <option value="90 ngày">90 ngày</option>
+                    <option value="1 năm">1 năm</option>
+                    <option value="3 năm">3 năm</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="prog-goal-progress">Tiến độ (%)</label>
+                  <input type="number" id="prog-goal-progress" min="0" max="100" value="0" required>
+                </div>
+              </div>
+              <button type="submit" id="prog-goal-submit" class="btn btn-primary btn-block">Lưu mục tiêu</button>
+            </form>
+            <div id="prog-goal-list" class="item-list"></div>
+          </article>
+
+          <article class="panel-card">
+            <h3 class="panel-title">Thống kê đa phân hệ</h3>
+            <div class="summary-stack">
+              <div id="prog-study-stats" class="summary-box">Học tập: Chưa có dữ liệu.</div>
+              <div id="prog-mech-stats" class="summary-box">Nghề nghiệp: Chưa có dữ liệu.</div>
+              <div id="prog-eng-stats" class="summary-box">Tiếng Anh: Chưa có dữ liệu.</div>
+              <div id="prog-finance-stats" class="summary-box">Tài chính: Chưa có dữ liệu.</div>
+            </div>
+          </article>
+        </div>
+
+        <article class="panel-card">
+          <div class="panel-header-inline">
+            <h3 class="panel-title">Báo cáo phát triển cá nhân</h3>
+            <button type="button" id="prog-generate-report-btn" class="btn btn-primary btn-sm">Tổng hợp báo cáo</button>
+          </div>
+          <pre id="prog-report-output" class="report-output">Nhấn "Tổng hợp báo cáo" để tạo bản tóm tắt dựa trên dữ liệu thực tế hiện có trong trình duyệt.</pre>
+        </article>
+      </section>
+    </main>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- CONFIRMATION MODAL -->
+    <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" hidden>
+      <div class="modal-dialog">
+        <h3 id="confirm-modal-title" class="modal-title">Xác nhận thao tác</h3>
+        <p id="confirm-modal-message" class="modal-message"></p>
+        <div class="modal-actions">
+          <button type="button" id="confirm-modal-cancel" class="btn btn-secondary">Hủy</button>
+          <button type="button" id="confirm-modal-accept" class="btn btn-danger">Xác nhận</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
